@@ -1,0 +1,10 @@
+{
+  "name": "tp1",
+  "version": "1.0.0",
+  "description": "TP1 - Exercice CI GitHub Actions",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}
