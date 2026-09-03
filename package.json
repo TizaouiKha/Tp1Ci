@@ -5,6 +5,8 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
+    "build": "node -e \"require('fs').cpSync('src','dist',{recursive:true})\"",
+    "build:check": "node -e \"if(!require('fs').existsSync('dist/sum.js')) throw new Error('dist/sum.js manquant apres le build')\"",
     "test": "node --test"
   }
 }
