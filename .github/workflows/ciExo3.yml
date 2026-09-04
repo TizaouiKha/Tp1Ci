@@ -122,12 +122,14 @@ jobs:
 
       - name: Ecrire le resume du job
         if: ${{ always() }}
+        env:
+          API_URL: ${{ inputs.api_url }}
         run: |
           {
-            echo "## Resultat de la CI"
+            echo "## Resultat du deploiement"
             echo "- Statut du job : **${{ job.status }}**"
-            echo "- OS : **${{ matrix.os }}**"
-            echo "- Version de Node.js : **${{ matrix.node }}**"
+            echo "- Environnement : **${{ inputs.environment }}**"
+            echo "- URL de l'API : **$API_URL**"
             echo "- Declenche manuellement par : **${{ github.actor }}**"
             echo "- Ref du commit : \`${{ github.sha }}\`"
             echo "- Ref Git : \`${{ github.ref }}\`"
