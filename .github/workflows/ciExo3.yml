@@ -2,6 +2,20 @@ name: CI Exo3
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environnement de deploiement'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - prod
+      api_url:
+        description: 'URL de l API a utiliser'
+        required: true
+        default: 'https://api.dev.example.com'
+        type: string
 
 
 permissions:
@@ -72,6 +86,39 @@ jobs:
 
       - name: Lancer les tests
         run: npm test
+
+      - name: Ecrire le resume du job
+        if: ${{ always() }}
+        run: |
+          {
+            echo "## Resultat de la CI"
+            echo "- Statut du job : **${{ job.status }}**"
+            echo "- OS : **${{ matrix.os }}**"
+            echo "- Version de Node.js : **${{ matrix.node }}**"
+            echo "- Declenche manuellement par : **${{ github.actor }}**"
+            echo "- Ref du commit : \`${{ github.sha }}\`"
+            echo "- Ref Git : \`${{ github.ref }}\`"
+            echo "- Artefact : application (dist/) telecharge depuis le job build"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+
+  deploy:
+    needs: test
+    environment: ${{ inputs.environment }}
+
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Sauvegarder l'artefact dist
+        uses: actions/download-artifact@v7
+        with:
+          name: application
+          path: dist/
+
+      - name: Afficher la variable d'environnement API_URL
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: echo "API_URL=$API_URL"
 
       - name: Ecrire le resume du job
         if: ${{ always() }}
