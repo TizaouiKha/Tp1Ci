@@ -11,12 +11,6 @@ on:
         options:
           - dev
           - prod
-      api_url:
-        description: 'URL de l API a utiliser'
-        required: true
-        default: 'https://api.dev.example.com'
-        type: string
-
 
 permissions:
   contents: read
@@ -104,7 +98,9 @@ jobs:
 
   deploy:
     needs: test
-    environment: ${{ inputs.environment }}
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.API_URL }}
 
     runs-on: ubuntu-latest
     steps:
@@ -117,19 +113,19 @@ jobs:
 
       - name: Afficher la variable d'environnement API_URL
         env:
-          API_URL: ${{ inputs.api_url }}
-        run: echo "API_URL=$API_URL"
+          API_URL: ${{ vars.API_URL }}
+        run: echo "API_URL=${{ vars.API_URL }}"
 
       - name: Ecrire le resume du job
         if: ${{ always() }}
         env:
-          API_URL: ${{ inputs.api_url }}
+          API_URL: ${{ vars.API_URL }}
         run: |
           {
             echo "## Resultat du deploiement"
             echo "- Statut du job : **${{ job.status }}**"
             echo "- Environnement : **${{ inputs.environment }}**"
-            echo "- URL de l'API : **$API_URL**"
+            echo "- URL de l'API : **${{ vars.API_URL }}**"
             echo "- Declenche manuellement par : **${{ github.actor }}**"
             echo "- Ref du commit : \`${{ github.sha }}\`"
             echo "- Ref Git : \`${{ github.ref }}\`"
